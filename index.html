@@ -298,8 +298,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 11px 16px;
+      gap: 10px;
+      padding: 8px 12px;
       border-bottom: 1px solid var(--border);
       transition: background 0.12s;
     }
@@ -313,12 +313,12 @@
       flex: 1;
     }
     .file-row-title {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 500;
       color: var(--text);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.35;
     }
     .file-row-actions {
       display: flex;
@@ -438,7 +438,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 2.1</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 2.2</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -578,7 +578,9 @@
 
       const label = document.createElement('span');
       label.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;';
-      label.textContent = '📁 ' + node.name;
+      const stats = getFolderStats(node);
+      const totalFiles = stats.videos + stats.dpp + stats.notes;
+      label.textContent = '📁 ' + node.name + (!isRoot && totalFiles ? ` (${totalFiles})` : '');
 
       item.appendChild(arrow);
       item.appendChild(label);
@@ -630,11 +632,12 @@
       }
     }
 
-    function renderFilterBar() {
+    function renderFilterBar(folder) {
+      const stats = getFolderStats(folder || currentFolder);
       const filters = [
-        { id: 'lectures', label: '🎥 Video' },
-        { id: 'dpp', label: '📝 DPP' },
-        { id: 'notes', label: '📄 Notes' }
+        { id: 'lectures', label: `🎥 Video (${stats.videos})` },
+        { id: 'dpp', label: `📝 DPP (${stats.dpp})` },
+        { id: 'notes', label: `📄 Notes (${stats.notes})` }
       ];
       return '<div class="filter-bar">' +
         filters.map(f =>
@@ -654,18 +657,19 @@
 
       // Bar 2: Chapter Dropdown (Default: All Chapters)
       const chapters = (subjectNode && subjectNode.folders) ? subjectNode.folders : [];
-      const chapOptions = chapters.map((c, i) =>
-        `<option value="${i}" ${chapterNode && chapterNode.id === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
-      ).join('');
-      html += `<div class="breadcrumbs" style="margin-bottom:12px;padding:6px 12px;">
-        <select class="filter-select" style="max-width:100%;width:100%;border:none;background:transparent;font-size:0.9rem;font-weight:600;cursor:pointer;" onchange="selectChapterFromDropdown(this.value)">
+      const chapOptions = chapters.map((c, i) => {
+        const cs = getFolderStats(c);
+        return `<option value="${i}" ${chapterNode && chapterNode.id === c.id ? 'selected' : ''}>${escapeHtml(c.name)} (🎥${cs.videos} • 📝${cs.dpp} • 📄${cs.notes})</option>`;
+      }).join('');
+      html += `<div class="breadcrumbs" style="margin-bottom:10px;padding:5px 10px;">
+        <select class="filter-select" style="max-width:100%;width:100%;border:none;background:transparent;font-size:0.88rem;font-weight:600;cursor:pointer;" onchange="selectChapterFromDropdown(this.value)">
           <option value="">📖 All Chapters (${chapters.length})</option>
           ${chapOptions}
         </select>
       </div>`;
 
-      // Bar 3: DPP, Notes, Video tabs
-      html += renderFilterBar();
+      // Bar 3: DPP, Notes, Video tabs with counts
+      html += renderFilterBar(folder);
 
       // Show Chapter cards only at Subject level (path.length < 3), not DPP/Notes subfolders inside a Chapter
       if (path.length < 3 && (activeFilter === 'all' || activeFilter === 'folders') && folder.folders.length > 0) {
