@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #334155;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-bg: rgba(56, 189, 248, 0.12);
+      --pdf-color: #f43f5e;
+      --pdf-bg: rgba(244, 63, 94, 0.12);
+      --lec-color: #a855f7;
+      --lec-bg: rgba(168, 85, 247, 0.12);
+      --other-color: #10b981;
+      --other-bg: rgba(16, 185, 129, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+    .sidebar-header {
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sidebar-header h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .folder-tree {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 8px;
+    }
+    .tree-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+      user-select: none;
+    }
+    .tree-item:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+    .tree-item.active {
+      background: var(--primary-bg);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .tree-children {
+      padding-left: 16px;
+      border-left: 1px solid var(--border);
+      margin-left: 14px;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .topbar {
+      padding: 14px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .search-box {
+      flex: 1;
+      max-width: 460px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 9px 14px 9px 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .search-box input:focus {
+      border-color: var(--primary);
+    }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--surface-hover); }
+    .btn-primary {
+      background: var(--primary);
+      color: #0f172a;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover { opacity: 0.9; background: var(--primary); }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 20px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .crumb {
+      cursor: pointer;
+      color: var(--primary);
+    }
+    .crumb:hover { text-decoration: underline; }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 24px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title:first-of-type { margin-top: 0; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .folder-card {
+      cursor: pointer;
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+    }
+    .icon-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .badge-folder { background: var(--primary-bg); color: var(--primary); }
+    .badge-lec { background: var(--lec-bg); color: var(--lec-color); }
+    .badge-pdf { background: var(--pdf-bg); color: var(--pdf-color); }
+    .badge-other { background: var(--other-bg); color: var(--other-color); }
+
+    .card-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      word-break: break-word;
+      line-height: 1.35;
+    }
+    .card-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+    .card-actions a, .card-actions button {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+    .card-actions a:hover, .card-actions button:hover {
+      background: var(--surface-hover);
+    }
+
+    /* Modal for Preview */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 960px;
+      height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body { flex: 1; background: #000; }
+    .modal-body iframe { width: 100%; height: 100%; border: none; }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-pill:hover { color: var(--text); border-color: var(--primary); }
+    .filter-pill.active {
+      background: var(--primary-bg);
+      color: var(--primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .loader {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 60vh;
+      color: var(--text-muted);
+      gap: 12px;
+    }
+    .menu-toggle { display: none; }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 50;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-toggle { display: inline-flex; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h1>📚 Study Hub</h1>
+      <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
+    </div>
+    <div class="folder-tree" id="folderTree"></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="btn menu-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search chapters, lectures, or PDFs..." oninput="handleSearch(this.value)">
+      </div>
+      <button class="btn btn-primary" onclick="loadData()">↻ Refresh</button>
+    </header>
+
+    <div class="content" id="content">
+      <div class="loader">
+        <div>⏳ Loading your Google Drive folders...</div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal" id="previewModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span id="modalTitle" style="font-weight:600;">Preview</span>
+        <button class="btn" onclick="closeModal()">✕ Close</button>
+      </div>
+      <div class="modal-body">
+        <iframe id="previewFrame" src=""></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let rootData = null;
+    let currentFolder = null;
+    let currentPath = [];
+    let activeFilter = 'all';
+
+    // Paste your Google Apps Script Web App /exec URL below:
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxAdqfIyCFIpBSfK39K3c9bsfHXyRNjJ-6aWlvSCh0vtlPsO6pjpw3-EePPPfgsR2TZgA/exec';
+
+    window.onload = loadData;
+
+    async function loadData() {
+      if (!API_URL || API_URL === 'PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE') {
+        document.getElementById('content').innerHTML = '<div class="loader" style="color:#f43f5e;">⚠️ Please set your API_URL in Index.html first.</div>';
+        return;
+      }
+      document.getElementById('content').innerHTML = '<div class="loader">⏳ Syncing latest files & folders from Google Drive...</div>';
+      try {
+        const response = await fetch(API_URL);
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const res = await response.json();
+        onDataLoaded(res);
+      } catch (err) {
+        document.getElementById('content').innerHTML = `<div class="loader" style="color:#f43f5e;">❌ Error: ${err.message}</div>`;
+      }
+    }
+
+    function onDataLoaded(res) {
+      if (res.error) {
+        document.getElementById('content').innerHTML = `<div class="loader" style="color:#f43f5e;">⚠️ ${res.error}</div>`;
+        return;
+      }
+      rootData = res.tree;
+      renderSidebar();
+      selectFolder(rootData, [rootData]);
+    }
+
+    function renderSidebar() {
+      const container = document.getElementById('folderTree');
+      container.innerHTML = '';
+      container.appendChild(buildTreeNode(rootData, [rootData]));
+    }
+
+    function buildTreeNode(node, path) {
+      const wrapper = document.createElement('div');
+      const item = document.createElement('div');
+      item.className = 'tree-item' + (currentFolder && currentFolder.id === node.id ? ' active' : '');
+      item.innerHTML = `<span>📁</span> <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(node.name)}</span>`;
+      item.onclick = () => {
+        selectFolder(node, path);
+        if (window.innerWidth <= 768) toggleSidebar();
+      };
+      wrapper.appendChild(item);
+
+      if (node.folders && node.folders.length > 0) {
+        const children = document.createElement('div');
+        children.className = 'tree-children';
+        node.folders.forEach(sub => {
+          children.appendChild(buildTreeNode(sub, [...path, sub]));
+        });
+        wrapper.appendChild(children);
+      }
+      return wrapper;
+    }
+
+    function selectFolder(folder, path) {
+      currentFolder = folder;
+      currentPath = path;
+      document.getElementById('searchInput').value = '';
+      renderSidebar();
+      renderFolderView(folder, path);
+    }
+
+    function setFilter(filter) {
+      activeFilter = filter;
+      const q = document.getElementById('searchInput').value.trim();
+      if (q) {
+        handleSearch(q);
+      } else {
+        renderFolderView(currentFolder, currentPath);
+      }
+    }
+
+    function renderFilterBar() {
+      const filters = [
+        { id: 'all', label: 'All' },
+        { id: 'folders', label: '📁 Folders' },
+        { id: 'lectures', label: '🎥 Lectures' },
+        { id: 'pdfs', label: '📄 PDFs' }
+      ];
+      return '<div class="filter-bar">' + filters.map(f =>
+        `<button class="filter-pill ${activeFilter === f.id ? 'active' : ''}" onclick="setFilter('${f.id}')">${f.label}</button>`
+      ).join('') + '</div>';
+    }
+
+    function renderFolderView(folder, path) {
+      const content = document.getElementById('content');
+      let html = '<div class="breadcrumbs">';
+      path.forEach((p, idx) => {
+        if (idx > 0) html += '<span>/</span>';
+        html += `<span class="crumb" onclick='navigateToIndex(${idx})'>${escapeHtml(p.name)}</span>`;
+      });
+      html += '</div>' + renderFilterBar();
+
+      // Subfolders (Subjects / Chapters)
+      if ((activeFilter === 'all' || activeFilter === 'folders') && folder.folders.length > 0) {
+        html += `<div class="section-title">📁 Folders (${folder.folders.length})</div><div class="grid">`;
+        folder.folders.forEach((sub, i) => {
+          const totalItems = sub.lectures.length + sub.pdfs.length + sub.others.length + sub.folders.length;
+          html += `
+            <div class="card folder-card" onclick="openSubfolder(${i})">
+              <div class="icon-badge badge-folder">📁</div>
+              <div>
+                <div class="card-title">${escapeHtml(sub.name)}</div>
+                <div class="card-meta">${totalItems} items</div>
+              </div>
+            </div>`;
+        });
+        html += '</div>';
+      }
+
+      // Lectures
+      if ((activeFilter === 'all' || activeFilter === 'lectures') && folder.lectures.length > 0) {
+        html += `<div class="section-title">🎥 Lectures (${folder.lectures.length})</div><div class="grid">`;
+        folder.lectures.forEach(file => {
+          html += buildFileCard(file, '🎬', 'badge-lec', 'Watch');
+        });
+        html += '</div>';
+      }
+
+      // PDFs
+      if ((activeFilter === 'all' || activeFilter === 'pdfs') && folder.pdfs.length > 0) {
+        html += `<div class="section-title">📄 PDFs & Notes (${folder.pdfs.length})</div><div class="grid">`;
+        folder.pdfs.forEach(file => {
+          html += buildFileCard(file, '📕', 'badge-pdf', 'Read PDF');
+        });
+        html += '</div>';
+      }
+
+      // Other files
+      if (activeFilter === 'all' && folder.others.length > 0) {
+        html += `<div class="section-title">📎 Other Files (${folder.others.length})</div><div class="grid">`;
+        folder.others.forEach(file => {
+          html += buildFileCard(file, '📄', 'badge-other', 'View');
+        });
+        html += '</div>';
+      }
+
+      if (folder.folders.length === 0 && folder.lectures.length === 0 && folder.pdfs.length === 0 && folder.others.length === 0) {
+        html += '<div class="loader">📭 This folder is empty. Add files in Google Drive and click Refresh!</div>';
+      }
+
+      content.innerHTML = html;
+    }
+
+    function buildFileCard(file, icon, badgeClass, previewLabel) {
+      return `
+        <div class="card">
+          <div style="display:flex;align-items:flex-start;gap:12px;">
+            <div class="icon-badge ${badgeClass}">${icon}</div>
+            <div>
+              <div class="card-title">${escapeHtml(file.name)}</div>
+              <div class="card-meta">${file.size} • ${file.updated}</div>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button onclick="openPreview('${escapeJs(file.name)}', '${file.previewUrl}')">${previewLabel}</button>
+            <a href="${file.url}" target="_blank">Drive ↗</a>
+          </div>
+        </div>`;
+    }
+
+    function openSubfolder(index) {
+      const sub = currentFolder.folders[index];
+      selectFolder(sub, [...currentPath, sub]);
+    }
+
+    function navigateToIndex(idx) {
+      const newPath = currentPath.slice(0, idx + 1);
+      selectFolder(newPath[newPath.length - 1], newPath);
+    }
+
+    let searchMatchedPaths = [];
+
+    function handleSearch(query) {
+      query = query.trim().toLowerCase();
+      if (!query) {
+        renderFolderView(currentFolder, currentPath);
+        return;
+      }
+
+      const results = { folders: [], lectures: [], pdfs: [], others: [] };
+      searchMatchedPaths = [];
+
+      function searchNode(node, path) {
+        if (node.id !== rootData.id && node.name.toLowerCase().includes(query)) {
+          results.folders.push({ node, pathIndex: searchMatchedPaths.length });
+          searchMatchedPaths.push(path);
+        }
+        node.lectures.forEach(f => { if (f.name.toLowerCase().includes(query)) results.lectures.push(f); });
+        node.pdfs.forEach(f => { if (f.name.toLowerCase().includes(query)) results.pdfs.push(f); });
+        node.others.forEach(f => { if (f.name.toLowerCase().includes(query)) results.others.push(f); });
+        node.folders.forEach(sub => searchNode(sub, [...path, sub]));
+      }
+      searchNode(rootData, [rootData]);
+
+      let html = `<div class="breadcrumbs">🔍 Search results for "<strong>${escapeHtml(query)}</strong>"</div>` + renderFilterBar();
+      let hasAny = false;
+
+      if ((activeFilter === 'all' || activeFilter === 'folders') && results.folders.length) {
+        hasAny = true;
+        html += `<div class="section-title">📁 Folders (${results.folders.length})</div><div class="grid">` +
+          results.folders.map(item => `
+            <div class="card folder-card" onclick="openSearchFolder(${item.pathIndex})">
+              <div class="icon-badge badge-folder">📁</div>
+              <div>
+                <div class="card-title">${escapeHtml(item.node.name)}</div>
+                <div class="card-meta">${item.node.folders.length + item.node.lectures.length + item.node.pdfs.length} items</div>
+              </div>
+            </div>`).join('') + '</div>';
+      }
+      if ((activeFilter === 'all' || activeFilter === 'lectures') && results.lectures.length) {
+        hasAny = true;
+        html += `<div class="section-title">🎥 Lectures (${results.lectures.length})</div><div class="grid">` +
+          results.lectures.map(f => buildFileCard(f, '🎬', 'badge-lec', 'Watch')).join('') + '</div>';
+      }
+      if ((activeFilter === 'all' || activeFilter === 'pdfs') && results.pdfs.length) {
+        hasAny = true;
+        html += `<div class="section-title">📄 PDFs (${results.pdfs.length})</div><div class="grid">` +
+          results.pdfs.map(f => buildFileCard(f, '📕', 'badge-pdf', 'Read PDF')).join('') + '</div>';
+      }
+      if (activeFilter === 'all' && results.others.length) {
+        hasAny = true;
+        html += `<div class="section-title">📎 Other Files (${results.others.length})</div><div class="grid">` +
+          results.others.map(f => buildFileCard(f, '📄', 'badge-other', 'View')).join('') + '</div>';
+      }
+      if (!hasAny) {
+        html += '<div class="loader">No matching folders or files found.</div>';
+      }
+      document.getElementById('content').innerHTML = html;
+    }
+
+    function openSearchFolder(pathIndex) {
+      const path = searchMatchedPaths[pathIndex];
+      selectFolder(path[path.length - 1], path);
+    }
+
+    function openPreview(title, url) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('previewFrame').src = url;
+      document.getElementById('previewModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('previewModal').classList.remove('open');
+      document.getElementById('previewFrame').src = '';
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
+    function escapeJs(str) {
+      return String(str).replace(/['"\\]/g, '\\$&');
+    }
+  </script>
+</body>
+</html>
