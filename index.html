@@ -380,7 +380,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 1.1</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 1.2</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -560,7 +560,8 @@
         { id: 'all', label: 'All' },
         { id: 'folders', label: '📁 Folders' },
         { id: 'lectures', label: '🎥 Lectures' },
-        { id: 'pdfs', label: '📄 PDFs' }
+        { id: 'dpp', label: '📝 DPP' },
+        { id: 'notes', label: '📄 Notes' }
       ];
       return '<div class="filter-bar">' +
         filters.map(f =>
@@ -616,19 +617,38 @@
         html += '</div>';
       }
 
-      // PDFs (recursive when PDFs filter is active)
-      let pdfsToShow = folder.pdfs;
-      if (activeFilter === 'pdfs') {
-        pdfsToShow = [];
-        (function collectPdfs(n) {
-          pdfsToShow.push(...n.pdfs);
-          n.folders.forEach(collectPdfs);
-        })(folder);
+      // Separate DPP and Notes (recursive when DPP or Notes filter is active)
+      let dppsToShow = [];
+      let notesToShow = [];
+      const isCurrentDpp = folder.name.toLowerCase().includes('dpp');
+      if (activeFilter === 'dpp' || activeFilter === 'notes') {
+        (function collectPdfs(n, inDpp) {
+          const dppFlag = inDpp || n.name.toLowerCase().includes('dpp');
+          n.pdfs.forEach(p => {
+            if (dppFlag || p.name.toLowerCase().includes('dpp')) dppsToShow.push(p);
+            else notesToShow.push(p);
+          });
+          n.folders.forEach(sub => collectPdfs(sub, dppFlag));
+        })(folder, isCurrentDpp);
+      } else {
+        folder.pdfs.forEach(p => {
+          if (isCurrentDpp || p.name.toLowerCase().includes('dpp')) dppsToShow.push(p);
+          else notesToShow.push(p);
+        });
       }
-      if ((activeFilter === 'all' || activeFilter === 'pdfs') && pdfsToShow.length > 0) {
-        html += `<div class="section-title">📄 PDFs & Notes (${pdfsToShow.length})</div><div class="grid">`;
-        pdfsToShow.forEach(file => {
-          html += buildFileCard(file, '📕', 'badge-pdf', 'Read PDF');
+
+      if ((activeFilter === 'all' || activeFilter === 'dpp') && dppsToShow.length > 0) {
+        html += `<div class="section-title">📝 DPP (${dppsToShow.length})</div><div class="grid">`;
+        dppsToShow.forEach(file => {
+          html += buildFileCard(file, '📝', 'badge-pdf', 'Open DPP');
+        });
+        html += '</div>';
+      }
+
+      if ((activeFilter === 'all' || activeFilter === 'notes') && notesToShow.length > 0) {
+        html += `<div class="section-title">📄 Notes (${notesToShow.length})</div><div class="grid">`;
+        notesToShow.forEach(file => {
+          html += buildFileCard(file, '📕', 'badge-pdf', 'Read Notes');
         });
         html += '</div>';
       }
