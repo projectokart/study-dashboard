@@ -384,11 +384,14 @@
   <div class="modal" id="previewModal">
     <div class="modal-box">
       <div class="modal-header">
-        <span id="modalTitle" style="font-weight:600;">Preview</span>
-        <button class="btn" onclick="closeModal()">✕ Close</button>
+        <span id="modalTitle" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:12px;">Preview</span>
+        <div style="display:flex;gap:8px;flex-shrink:0;">
+          <a id="modalDriveLink" href="#" target="_blank" class="btn" style="text-decoration:none;">Drive ↗</a>
+          <button class="btn" onclick="closeModal()">✕ Close</button>
+        </div>
       </div>
       <div class="modal-body">
-        <iframe id="previewFrame" src=""></iframe>
+        <iframe id="previewFrame" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
       </div>
     </div>
   </div>
@@ -600,7 +603,7 @@
             </div>
           </div>
           <div class="card-actions">
-            <button onclick="openPreview('${escapeJs(file.name)}', '${file.previewUrl}')">${previewLabel}</button>
+            <button onclick="openPreview('${escapeJs(file.name)}', '${file.previewUrl}', '${file.url}')">${previewLabel}</button>
             <a href="${file.url}" target="_blank">Drive ↗</a>
           </div>
         </div>`;
@@ -681,9 +684,10 @@
       selectFolder(path[path.length - 1], path);
     }
 
-    function openPreview(title, url) {
+    function openPreview(title, previewUrl, driveUrl) {
       document.getElementById('modalTitle').textContent = title;
-      document.getElementById('previewFrame').src = url;
+      document.getElementById('previewFrame').src = previewUrl;
+      document.getElementById('modalDriveLink').href = driveUrl || previewUrl;
       document.getElementById('previewModal').classList.add('open');
     }
 
