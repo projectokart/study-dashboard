@@ -420,7 +420,19 @@
         } catch (e) {}
       }
 
-      document.getElementById('content').innerHTML = '<div class="loader">⏳ Syncing latest files & folders from Google Drive...</div>';
+      document.getElementById('content').innerHTML = '<div class="loader">⏳ Loading Study Dashboard...</div>';
+      try {
+        const snap = await fetch('./data.json');
+        if (snap.ok) {
+          const snapData = await snap.json();
+          if (!snapData.error) {
+            localStorage.setItem(CACHE_KEY, JSON.stringify(snapData));
+            onDataLoaded(snapData);
+            syncInBackground(false);
+            return;
+          }
+        }
+      } catch (e) {}
       await syncInBackground(true);
     }
 
