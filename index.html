@@ -440,7 +440,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 3.3</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 3.4</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -661,7 +661,10 @@
           <span class="crumb" style="font-weight:600;" onclick='navigateToIndex(${path.length >= 2 ? 1 : 0})'>Subject : ${escapeHtml(subjectNode.name)}</span>
           <span style="color:var(--text);font-weight:600;">Chapter : ${chapterNode ? escapeHtml(chapterNode.name) : 'All Chapters'}</span>
         </div>
-        ${(path.length >= 3 || activeFilter !== 'all') ? `<button class="btn" style="padding:5px 10px;font-size:0.78rem;flex-shrink:0;" onclick="selectFolder(currentPath[1] || currentFolder, [rootData, currentPath[1] || currentFolder])">All Chapters</button>` : ''}
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          ${path.length >= 2 ? `<button class="btn" style="padding:5px 10px;font-size:0.78rem;" onclick="selectFolder(rootData, [rootData])">All Subjects</button>` : ''}
+          ${(path.length >= 3 || activeFilter !== 'all') ? `<button class="btn" style="padding:5px 10px;font-size:0.78rem;" onclick="selectFolder(currentPath[1] || currentFolder, [rootData, currentPath[1] || currentFolder])">All Chapters</button>` : ''}
+        </div>
       </div>`;
 
       // Bar 3: DPP, Notes, Video tabs with counts
