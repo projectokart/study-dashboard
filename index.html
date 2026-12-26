@@ -438,7 +438,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 1.8</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 1.9</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -632,15 +632,13 @@
 
     function renderFilterBar() {
       const filters = [
-        { id: 'all', label: 'All' },
-        { id: 'folders', label: '📖 Chapters' },
         { id: 'lectures', label: '🎥 Video' },
         { id: 'dpp', label: '📝 DPP' },
         { id: 'notes', label: '📄 Notes' }
       ];
       return '<div class="filter-bar">' +
         filters.map(f =>
-          `<button class="filter-pill ${activeFilter === f.id ? 'active' : ''}" onclick="setFilter('${f.id}')">${f.label}</button>`
+          `<button class="filter-pill ${activeFilter === f.id ? 'active' : ''}" onclick="setFilter(activeFilter === '${f.id}' ? 'all' : '${f.id}')">${f.label}</button>`
         ).join('') + '</div>';
     }
 
