@@ -184,9 +184,14 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 20px;
-      font-size: 0.88rem;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
       color: var(--text-muted);
     }
     .crumb {
@@ -433,7 +438,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 1.4</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 1.5</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -627,7 +632,7 @@
       const content = document.getElementById('content');
       let html = '<div class="breadcrumbs">';
       path.forEach((p, idx) => {
-        if (idx > 0) html += '<span>/</span>';
+        if (idx > 0) html += '<span style="color:var(--text-muted);">›</span>';
         html += `<span class="crumb" onclick='navigateToIndex(${idx})'>${escapeHtml(p.name)}</span>`;
       });
       html += '</div>' + renderFilterBar();
