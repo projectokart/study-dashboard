@@ -281,7 +281,60 @@
       background: var(--surface-hover);
     }
 
-    /* Modal for Preview */
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .file-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s;
+    }
+    .file-row:last-child { border-bottom: none; }
+    .file-row:hover { background: var(--surface-hover); }
+    .file-row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .file-row-title {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .file-row-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .file-row-actions button, .file-row-actions a {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .file-row-actions button:hover, .file-row-actions a:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
     .modal {
       display: none;
       position: fixed;
@@ -380,7 +433,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 1.3</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 1.4</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -612,9 +665,9 @@
         })(folder);
       }
       if ((activeFilter === 'all' || activeFilter === 'lectures') && lecturesToShow.length > 0) {
-        html += `<div class="section-title">🎥 Lectures (${lecturesToShow.length})</div><div class="grid">`;
-        lecturesToShow.forEach(file => {
-          html += buildFileCard(file, '🎬', 'badge-lec', 'Watch');
+        html += `<div class="section-title">🎥 Lectures (${lecturesToShow.length})</div><div class="file-list">`;
+        lecturesToShow.forEach((file, idx) => {
+          html += buildFileCard(file, '🎬', 'badge-lec', 'Watch', idx + 1);
         });
         html += '</div>';
       }
@@ -640,26 +693,26 @@
       }
 
       if ((activeFilter === 'all' || activeFilter === 'dpp') && dppsToShow.length > 0) {
-        html += `<div class="section-title">📝 DPP (${dppsToShow.length})</div><div class="grid">`;
-        dppsToShow.forEach(file => {
-          html += buildFileCard(file, '📝', 'badge-pdf', 'Open DPP');
+        html += `<div class="section-title">📝 DPP (${dppsToShow.length})</div><div class="file-list">`;
+        dppsToShow.forEach((file, idx) => {
+          html += buildFileCard(file, '📝', 'badge-pdf', 'Open DPP', idx + 1);
         });
         html += '</div>';
       }
 
       if ((activeFilter === 'all' || activeFilter === 'notes') && notesToShow.length > 0) {
-        html += `<div class="section-title">📄 Notes (${notesToShow.length})</div><div class="grid">`;
-        notesToShow.forEach(file => {
-          html += buildFileCard(file, '📕', 'badge-pdf', 'Read Notes');
+        html += `<div class="section-title">📄 Notes (${notesToShow.length})</div><div class="file-list">`;
+        notesToShow.forEach((file, idx) => {
+          html += buildFileCard(file, '📕', 'badge-pdf', 'Read Notes', idx + 1);
         });
         html += '</div>';
       }
 
       // Other files
       if (activeFilter === 'all' && folder.others.length > 0) {
-        html += `<div class="section-title">📎 Other Files (${folder.others.length})</div><div class="grid">`;
-        folder.others.forEach(file => {
-          html += buildFileCard(file, '📄', 'badge-other', 'View');
+        html += `<div class="section-title">📎 Other Files (${folder.others.length})</div><div class="file-list">`;
+        folder.others.forEach((file, idx) => {
+          html += buildFileCard(file, '📄', 'badge-other', 'View', idx + 1);
         });
         html += '</div>';
       }
@@ -671,17 +724,19 @@
       content.innerHTML = html;
     }
 
-    function buildFileCard(file, icon, badgeClass, previewLabel) {
+    function buildFileCard(file, icon, badgeClass, previewLabel, num) {
+      const prefix = num ? `<span style="color:var(--text-muted);font-size:0.8rem;min-width:22px;">${num}.</span>` : '';
       return `
-        <div class="card">
-          <div style="display:flex;align-items:flex-start;gap:12px;">
-            <div class="icon-badge ${badgeClass}">${icon}</div>
-            <div>
-              <div class="card-title">${escapeHtml(file.name)}</div>
+        <div class="file-row">
+          <div class="file-row-left">
+            ${prefix}
+            <div class="icon-badge ${badgeClass}" style="width:32px;height:32px;font-size:1rem;">${icon}</div>
+            <div style="min-width:0;flex:1;">
+              <div class="file-row-title" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</div>
               <div class="card-meta">${file.size} • ${file.updated}</div>
             </div>
           </div>
-          <div class="card-actions">
+          <div class="file-row-actions">
             <button onclick="openPreview('${escapeJs(file.name)}', '${file.previewUrl}', '${file.url}')">${previewLabel}</button>
             <a href="${file.url}" target="_blank">Drive ↗</a>
           </div>
