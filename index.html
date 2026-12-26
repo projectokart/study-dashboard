@@ -438,7 +438,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 2.2</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 2.3</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -657,10 +657,9 @@
 
       // Bar 2: Chapter Dropdown (Default: All Chapters)
       const chapters = (subjectNode && subjectNode.folders) ? subjectNode.folders : [];
-      const chapOptions = chapters.map((c, i) => {
-        const cs = getFolderStats(c);
-        return `<option value="${i}" ${chapterNode && chapterNode.id === c.id ? 'selected' : ''}>${escapeHtml(c.name)} (🎥${cs.videos} • 📝${cs.dpp} • 📄${cs.notes})</option>`;
-      }).join('');
+      const chapOptions = chapters.map((c, i) =>
+        `<option value="${i}" ${chapterNode && chapterNode.id === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
+      ).join('');
       html += `<div class="breadcrumbs" style="margin-bottom:10px;padding:5px 10px;">
         <select class="filter-select" style="max-width:100%;width:100%;border:none;background:transparent;font-size:0.88rem;font-weight:600;cursor:pointer;" onchange="selectChapterFromDropdown(this.value)">
           <option value="">📖 All Chapters (${chapters.length})</option>
