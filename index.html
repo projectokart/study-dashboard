@@ -438,7 +438,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 2.9</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 3.0</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -655,13 +655,13 @@
 
       // Bar 1: Selected Subject Name + Back button when inside a Chapter
       let html = `<div class="breadcrumbs" style="margin-bottom:8px;justify-content:space-between;">
-        <span class="crumb" onclick='navigateToIndex(${path.length >= 2 ? 1 : 0})'>📚 ${escapeHtml(subjectNode.name)}</span>
+        <span class="crumb" onclick='navigateToIndex(${path.length >= 2 ? 1 : 0})'>📚 Subject : ${escapeHtml(subjectNode.name)}</span>
         ${path.length >= 3 ? `<button class="btn" style="padding:4px 10px;font-size:0.8rem;" onclick="navigateToIndex(${path.length - 2})">← Back</button>` : ''}
       </div>`;
 
       // Show Chapter Name when inside a Chapter
       if (chapterNode) {
-        html += `<div style="font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:10px;">📖 ${escapeHtml(chapterNode.name)}</div>`;
+        html += `<div style="font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:10px;">📖 Chapter : ${escapeHtml(chapterNode.name)}</div>`;
       }
 
       // Bar 3: DPP, Notes, Video tabs with counts
