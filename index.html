@@ -445,6 +445,8 @@
       .topbar { padding: 10px 12px; gap: 8px; }
       .content { padding: 16px 14px 90px; }
       .grid { grid-template-columns: 1fr; }
+      .modal { padding: 0; }
+      .modal-box { width: 100vw; height: 100vh; height: 100dvh; max-width: 100%; border-radius: 0; border: none; }
     }
   </style>
 </head>
@@ -454,7 +456,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 3.5</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 3.6</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -480,13 +482,9 @@
 
   <div class="modal" id="previewModal" onclick="if(event.target===this) closeModal()">
     <div class="modal-box" id="modalBox">
-      <div class="modal-header">
-        <span id="modalTitle" style="font-weight:600;font-size:0.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">Preview</span>
-        <div style="display:flex;gap:6px;flex-shrink:0;align-items:center;">
-          <button class="btn" onclick="toggleFullscreen()" title="Fullscreen">⛶ Fullscreen</button>
-          <a id="modalDriveLink" href="#" target="_blank" class="btn" style="text-decoration:none;">Drive ↗</a>
-          <button class="btn" onclick="closeModal()">✕</button>
-        </div>
+      <div class="modal-header" style="padding:8px 12px;">
+        <span id="modalTitle" style="font-weight:600;font-size:0.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">Preview</span>
+        <button class="btn" onclick="closeModal()">✕</button>
       </div>
       <div class="modal-body">
         <iframe id="previewFrame" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
@@ -898,27 +896,13 @@
       selectFolder(path[path.length - 1], path);
     }
 
-    function openPreview(title, previewUrl, driveUrl) {
+    function openPreview(title, previewUrl) {
       document.getElementById('modalTitle').textContent = title;
       document.getElementById('previewFrame').src = previewUrl;
-      document.getElementById('modalDriveLink').href = driveUrl || previewUrl;
       document.getElementById('previewModal').classList.add('open');
     }
 
-    function toggleFullscreen() {
-      const box = document.getElementById('modalBox');
-      if (!document.fullscreenElement) {
-        if (box.requestFullscreen) box.requestFullscreen();
-        else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen();
-      } else {
-        if (document.exitFullscreen) document.exitFullscreen();
-      }
-    }
-
     function closeModal() {
-      if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen();
-      }
       document.getElementById('previewModal').classList.remove('open');
       document.getElementById('previewFrame').src = '';
     }
