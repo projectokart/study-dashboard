@@ -438,7 +438,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 2.5</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 2.6</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -650,9 +650,10 @@
       const subjectNode = path[1] || folder;
       const chapterNode = path.length >= 3 ? path[2] : null;
 
-      // Bar 1: Selected Subject Name
-      let html = `<div class="breadcrumbs" style="margin-bottom:8px;">
+      // Bar 1: Selected Subject Name + Back button when inside a Chapter
+      let html = `<div class="breadcrumbs" style="margin-bottom:8px;justify-content:space-between;">
         <span class="crumb" onclick='navigateToIndex(${path.length >= 2 ? 1 : 0})'>📚 ${escapeHtml(subjectNode.name)}</span>
+        ${path.length >= 3 ? `<button class="btn" style="padding:4px 10px;font-size:0.8rem;" onclick="navigateToIndex(${path.length - 2})">← Back</button>` : ''}
       </div>`;
 
       // Bar 3: DPP, Notes, Video tabs with counts
