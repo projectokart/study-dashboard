@@ -456,7 +456,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 3.6</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 3.7</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -562,6 +562,14 @@
       } else {
         selectFolder(rootData, [rootData]);
       }
+      // Restore open video/PDF if page was refreshed
+      try {
+        const savedPreview = localStorage.getItem('study_active_preview');
+        if (savedPreview) {
+          const p = JSON.parse(savedPreview);
+          if (p && p.previewUrl) openPreview(p.title, p.previewUrl);
+        }
+      } catch (e) {}
     }
 
     function renderSidebar() {
@@ -900,11 +908,17 @@
       document.getElementById('modalTitle').textContent = title;
       document.getElementById('previewFrame').src = previewUrl;
       document.getElementById('previewModal').classList.add('open');
+      try {
+        localStorage.setItem('study_active_preview', JSON.stringify({ title, previewUrl }));
+      } catch (e) {}
     }
 
     function closeModal() {
       document.getElementById('previewModal').classList.remove('open');
       document.getElementById('previewFrame').src = '';
+      try {
+        localStorage.removeItem('study_active_preview');
+      } catch (e) {}
     }
 
     function toggleSidebar() {
