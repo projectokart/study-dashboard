@@ -606,19 +606,35 @@
         html += '</div>';
       }
 
-      // Lectures
-      if ((activeFilter === 'all' || activeFilter === 'lectures') && folder.lectures.length > 0) {
-        html += `<div class="section-title">🎥 Lectures (${folder.lectures.length})</div><div class="grid">`;
-        folder.lectures.forEach(file => {
+      // Lectures (recursive when Lectures filter is active)
+      let lecturesToShow = folder.lectures;
+      if (activeFilter === 'lectures') {
+        lecturesToShow = [];
+        (function collectLecs(n) {
+          lecturesToShow.push(...n.lectures);
+          n.folders.forEach(collectLecs);
+        })(folder);
+      }
+      if ((activeFilter === 'all' || activeFilter === 'lectures') && lecturesToShow.length > 0) {
+        html += `<div class="section-title">🎥 Lectures (${lecturesToShow.length})</div><div class="grid">`;
+        lecturesToShow.forEach(file => {
           html += buildFileCard(file, '🎬', 'badge-lec', 'Watch');
         });
         html += '</div>';
       }
 
-      // PDFs
-      if ((activeFilter === 'all' || activeFilter === 'pdfs') && folder.pdfs.length > 0) {
-        html += `<div class="section-title">📄 PDFs & Notes (${folder.pdfs.length})</div><div class="grid">`;
-        folder.pdfs.forEach(file => {
+      // PDFs (recursive when PDFs filter is active)
+      let pdfsToShow = folder.pdfs;
+      if (activeFilter === 'pdfs') {
+        pdfsToShow = [];
+        (function collectPdfs(n) {
+          pdfsToShow.push(...n.pdfs);
+          n.folders.forEach(collectPdfs);
+        })(folder);
+      }
+      if ((activeFilter === 'all' || activeFilter === 'pdfs') && pdfsToShow.length > 0) {
+        html += `<div class="section-title">📄 PDFs & Notes (${pdfsToShow.length})</div><div class="grid">`;
+        pdfsToShow.forEach(file => {
           html += buildFileCard(file, '📕', 'badge-pdf', 'Read PDF');
         });
         html += '</div>';
