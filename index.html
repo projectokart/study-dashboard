@@ -356,7 +356,7 @@
         <span class="search-icon">🔍</span>
         <input type="text" id="searchInput" placeholder="Search chapters, lectures, or PDFs..." oninput="handleSearch(this.value)">
       </div>
-      <button class="btn btn-primary" onclick="loadData()">↻ Refresh</button>
+      <button class="btn btn-primary" onclick="loadData(true)">↻ Refresh</button>
     </header>
 
     <div class="content" id="content">
@@ -386,22 +386,41 @@
 
     // Paste your Google Apps Script Web App /exec URL below:
     const API_URL = 'https://script.google.com/macros/s/AKfycbxAdqfIyCFIpBSfK39K3c9bsfHXyRNjJ-6aWlvSCh0vtlPsO6pjpw3-EePPPfgsR2TZgA/exec';
+    const CACHE_KEY = 'study_dashboard_cache_v1';
 
-    window.onload = loadData;
+    window.onload = () => loadData(false);
 
-    async function loadData() {
-      if (!API_URL || API_URL === 'PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE') {
-        document.getElementById('content').innerHTML = '<div class="loader" style="color:#f43f5e;">⚠️ Please set your API_URL in Index.html first.</div>';
-        return;
+    async function loadData(forceRefresh = false) {
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached && !forceRefresh) {
+        try {
+          const parsed = JSON.parse(cached);
+          onDataLoaded(parsed);
+          // Background sync to keep data updated
+          syncInBackground();
+          return;
+        } catch (e) {}
       }
+
       document.getElementById('content').innerHTML = '<div class="loader">⏳ Syncing latest files & folders from Google Drive...</div>';
+      await syncInBackground(true);
+    }
+
+    async function syncInBackground(showErrors = false) {
       try {
         const response = await fetch(API_URL);
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const res = await response.json();
-        onDataLoaded(res);
+        if (!res.error) {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(res));
+          onDataLoaded(res);
+        } else if (showErrors) {
+          onDataLoaded(res);
+        }
       } catch (err) {
-        document.getElementById('content').innerHTML = `<div class="loader" style="color:#f43f5e;">❌ Error: ${err.message}</div>`;
+        if (showErrors) {
+          document.getElementById('content').innerHTML = `<div class="loader" style="color:#f43f5e;">❌ Error: ${err.message}</div>`;
+        }
       }
     }
 
