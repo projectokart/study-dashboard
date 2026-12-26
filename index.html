@@ -337,6 +337,16 @@
       border-color: var(--primary);
       font-weight: 600;
     }
+    .filter-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      outline: none;
+      max-width: 180px;
+    }
     .loader {
       display: flex;
       flex-direction: column;
@@ -549,9 +559,25 @@
         { id: 'lectures', label: '🎥 Lectures' },
         { id: 'pdfs', label: '📄 PDFs' }
       ];
-      return '<div class="filter-bar">' + filters.map(f =>
-        `<button class="filter-pill ${activeFilter === f.id ? 'active' : ''}" onclick="setFilter('${f.id}')">${f.label}</button>`
-      ).join('') + '</div>';
+      const subjects = (rootData && rootData.folders) ? rootData.folders : [];
+      const subjectOptions = subjects.map((s, i) =>
+        `<option value="${i}" ${currentPath[1] && currentPath[1].id === s.id ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
+      ).join('');
+
+      return '<div class="filter-bar">' +
+        `<select class="filter-select" onchange="jumpToSubject(this.value)"><option value="">📚 All Subjects</option>${subjectOptions}</select>` +
+        filters.map(f =>
+          `<button class="filter-pill ${activeFilter === f.id ? 'active' : ''}" onclick="setFilter('${f.id}')">${f.label}</button>`
+        ).join('') + '</div>';
+    }
+
+    function jumpToSubject(idx) {
+      if (idx === '') {
+        selectFolder(rootData, [rootData]);
+      } else {
+        const sub = rootData.folders[parseInt(idx, 10)];
+        if (sub) selectFolder(sub, [rootData, sub]);
+      }
     }
 
     function renderFolderView(folder, path) {
