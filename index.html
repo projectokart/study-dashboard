@@ -438,7 +438,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 2.4</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 2.5</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -753,7 +753,7 @@
     function buildFileCard(file, icon, badgeClass, previewLabel, num) {
       const prefix = num ? `<span style="color:var(--text-muted);font-size:0.8rem;min-width:22px;">${num}.</span>` : '';
       return `
-        <div class="file-row">
+        <div class="file-row" style="cursor:pointer;" onclick="openPreview('${escapeJs(file.name)}', '${file.previewUrl}', '${file.url}')">
           <div class="file-row-left">
             ${prefix}
             <div class="icon-badge ${badgeClass}" style="width:32px;height:32px;font-size:1rem;">${icon}</div>
@@ -761,10 +761,6 @@
               <div class="file-row-title" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</div>
               <div class="card-meta">${file.size} • ${file.updated}</div>
             </div>
-          </div>
-          <div class="file-row-actions">
-            <button onclick="openPreview('${escapeJs(file.name)}', '${file.previewUrl}', '${file.url}')">${previewLabel}</button>
-            <a href="${file.url}" target="_blank">Drive ↗</a>
           </div>
         </div>`;
     }
