@@ -380,6 +380,8 @@
     }
     .filter-pill {
       padding: 6px 12px;
+      min-width: 108px;
+      text-align: center;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -438,7 +440,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 3.0</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 3.1</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -659,10 +661,8 @@
         ${path.length >= 3 ? `<button class="btn" style="padding:4px 10px;font-size:0.8rem;" onclick="navigateToIndex(${path.length - 2})">← Back</button>` : ''}
       </div>`;
 
-      // Show Chapter Name when inside a Chapter
-      if (chapterNode) {
-        html += `<div style="font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:10px;">📖 Chapter : ${escapeHtml(chapterNode.name)}</div>`;
-      }
+      // Always render Chapter bar so tabs never shift vertically
+      html += `<div style="font-size:1rem;font-weight:700;color:var(--text);margin-bottom:10px;min-height:24px;">📖 Chapter : ${chapterNode ? escapeHtml(chapterNode.name) : 'All Chapters'}</div>`;
 
       // Bar 3: DPP, Notes, Video tabs with counts
       html += renderFilterBar(folder);
