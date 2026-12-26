@@ -438,7 +438,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 2.7</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 2.8</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -601,7 +601,7 @@
           vidItem.onclick = (e) => {
             e.stopPropagation();
             activeFilter = 'lectures';
-            selectFolder(node, path);
+            selectFolder(node, path, true);
             if (window.innerWidth <= 768) toggleSidebar();
           };
           childrenEl.appendChild(vidItem);
@@ -614,9 +614,12 @@
       return wrapper;
     }
 
-    function selectFolder(folder, path) {
+    function selectFolder(folder, path, keepFilter = false) {
       currentFolder = folder;
       currentPath = path;
+      if (!keepFilter) {
+        activeFilter = path.length >= 3 ? 'lectures' : 'all';
+      }
       document.getElementById('searchInput').value = '';
       renderSidebar();
       renderFolderView(folder, path);
