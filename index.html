@@ -438,7 +438,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 1.7</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 1.8</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -542,7 +542,11 @@
       }
       rootData = res.tree;
       renderSidebar();
-      selectFolder(rootData, [rootData]);
+      if (rootData.folders && rootData.folders.length > 0) {
+        selectFolder(rootData.folders[0], [rootData, rootData.folders[0]]);
+      } else {
+        selectFolder(rootData, [rootData]);
+      }
     }
 
     function renderSidebar() {
@@ -627,11 +631,10 @@
     }
 
     function renderFilterBar() {
-      const folderLabel = currentPath.length <= 1 ? '📚 Subjects' : '📖 Chapters';
       const filters = [
         { id: 'all', label: 'All' },
-        { id: 'folders', label: folderLabel },
-        { id: 'lectures', label: '🎥 Lectures' },
+        { id: 'folders', label: '📖 Chapters' },
+        { id: 'lectures', label: '🎥 Video' },
         { id: 'dpp', label: '📝 DPP' },
         { id: 'notes', label: '📄 Notes' }
       ];
@@ -643,12 +646,23 @@
 
     function renderFolderView(folder, path) {
       const content = document.getElementById('content');
-      let html = '<div class="breadcrumbs">';
-      path.forEach((p, idx) => {
-        if (idx > 0) html += '<span style="color:var(--text-muted);">›</span>';
-        html += `<span class="crumb" onclick='navigateToIndex(${idx})'>${escapeHtml(p.name)}</span>`;
-      });
-      html += '</div>' + renderFilterBar();
+      const subjectNode = path[1] || folder;
+      const chapterNode = path.length >= 3 ? path[2] : null;
+
+      // Bar 1: Selected Subject Name
+      let html = `<div class="breadcrumbs" style="margin-bottom:8px;">
+        <span class="crumb" onclick='navigateToIndex(${path.length >= 2 ? 1 : 0})'>📚 ${escapeHtml(subjectNode.name)}</span>
+      </div>`;
+
+      // Bar 2: Selected Chapter Name
+      html += `<div class="breadcrumbs" style="margin-bottom:12px;">
+        ${chapterNode
+          ? `<span class="crumb" onclick='navigateToIndex(2)'>📖 ${escapeHtml(chapterNode.name)}</span>`
+          : `<span style="color:var(--text-muted);">📖 Select a Chapter below</span>`}
+      </div>`;
+
+      // Bar 3: DPP, Notes, Video tabs
+      html += renderFilterBar();
 
       // Subfolders (Subjects / Chapters)
       if ((activeFilter === 'all' || activeFilter === 'folders') && folder.folders.length > 0) {
