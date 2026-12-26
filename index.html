@@ -581,13 +581,18 @@
       if ((activeFilter === 'all' || activeFilter === 'folders') && folder.folders.length > 0) {
         html += `<div class="section-title">📁 Folders (${folder.folders.length})</div><div class="grid">`;
         folder.folders.forEach((sub, i) => {
-          const totalItems = sub.lectures.length + sub.pdfs.length + sub.others.length + sub.folders.length;
+          const stats = getFolderStats(sub);
+          const parts = [];
+          if (stats.videos) parts.push(`🎥 ${stats.videos} Video`);
+          if (stats.dpp) parts.push(`📝 ${stats.dpp} DPP`);
+          if (stats.notes) parts.push(`📄 ${stats.notes} Notes`);
+          const metaText = parts.length ? parts.join(' • ') : `${sub.folders.length} folders`;
           html += `
             <div class="card folder-card" onclick="openSubfolder(${i})">
               <div class="icon-badge badge-folder">📁</div>
               <div>
                 <div class="card-title">${escapeHtml(sub.name)}</div>
-                <div class="card-meta">${totalItems} items</div>
+                <div class="card-meta">${metaText}</div>
               </div>
             </div>`;
         });
@@ -659,6 +664,24 @@
             <a href="${file.url}" target="_blank">Drive ↗</a>
           </div>
         </div>`;
+    }
+
+    function getFolderStats(node, inDppFolder = false) {
+      let videos = node.lectures.length;
+      let dpp = 0;
+      let notes = 0;
+      const isDpp = inDppFolder || node.name.toLowerCase().includes('dpp');
+      node.pdfs.forEach(p => {
+        if (isDpp || p.name.toLowerCase().includes('dpp')) dpp++;
+        else notes++;
+      });
+      node.folders.forEach(sub => {
+        const s = getFolderStats(sub, isDpp);
+        videos += s.videos;
+        dpp += s.dpp;
+        notes += s.notes;
+      });
+      return { videos, dpp, notes };
     }
 
     function openSubfolder(index) {
