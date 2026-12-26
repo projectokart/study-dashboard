@@ -84,9 +84,24 @@
       font-weight: 600;
     }
     .tree-children {
-      padding-left: 16px;
+      padding-left: 14px;
       border-left: 1px solid var(--border);
-      margin-left: 14px;
+      margin-left: 12px;
+      display: none;
+    }
+    .tree-children.open {
+      display: block;
+    }
+    .tree-arrow {
+      font-size: 0.7rem;
+      width: 14px;
+      text-align: center;
+      color: var(--text-muted);
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .tree-arrow.open {
+      transform: rotate(90deg);
     }
 
     /* Main Content */
@@ -442,22 +457,44 @@
 
     function buildTreeNode(node, path) {
       const wrapper = document.createElement('div');
+      const hasChildren = node.folders && node.folders.length > 0;
+      const isRoot = node.id === rootData.id;
+      const isOnCurrentPath = currentPath.some(p => p.id === node.id);
+
       const item = document.createElement('div');
       item.className = 'tree-item' + (currentFolder && currentFolder.id === node.id ? ' active' : '');
-      item.innerHTML = `<span>📁</span> <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(node.name)}</span>`;
+
+      const arrow = document.createElement('span');
+      arrow.className = 'tree-arrow' + ((isRoot || isOnCurrentPath) && hasChildren ? ' open' : '');
+      arrow.textContent = hasChildren ? '▶' : '';
+      if (hasChildren) {
+        arrow.onclick = (e) => {
+          e.stopPropagation();
+          arrow.classList.toggle('open');
+          childrenEl.classList.toggle('open');
+        };
+      }
+
+      const label = document.createElement('span');
+      label.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;';
+      label.textContent = '📁 ' + node.name;
+
+      item.appendChild(arrow);
+      item.appendChild(label);
       item.onclick = () => {
         selectFolder(node, path);
         if (window.innerWidth <= 768) toggleSidebar();
       };
       wrapper.appendChild(item);
 
-      if (node.folders && node.folders.length > 0) {
-        const children = document.createElement('div');
-        children.className = 'tree-children';
+      let childrenEl = null;
+      if (hasChildren) {
+        childrenEl = document.createElement('div');
+        childrenEl.className = 'tree-children' + (isRoot || isOnCurrentPath ? ' open' : '');
         node.folders.forEach(sub => {
-          children.appendChild(buildTreeNode(sub, [...path, sub]));
+          childrenEl.appendChild(buildTreeNode(sub, [...path, sub]));
         });
-        wrapper.appendChild(children);
+        wrapper.appendChild(childrenEl);
       }
       return wrapper;
     }
