@@ -438,7 +438,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 1.5</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 1.6</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -553,7 +553,8 @@
 
     function buildTreeNode(node, path) {
       const wrapper = document.createElement('div');
-      const hasChildren = node.folders && node.folders.length > 0;
+      const hasLectures = node.lectures && node.lectures.length > 0;
+      const hasChildren = (node.folders && node.folders.length > 0) || hasLectures;
       const isRoot = node.id === rootData.id;
       const isOnCurrentPath = currentPath.some(p => p.id === node.id);
 
@@ -587,6 +588,18 @@
       if (hasChildren) {
         childrenEl = document.createElement('div');
         childrenEl.className = 'tree-children' + (isRoot || isOnCurrentPath ? ' open' : '');
+        if (hasLectures) {
+          const vidItem = document.createElement('div');
+          vidItem.className = 'tree-item' + (currentFolder && currentFolder.id === node.id && activeFilter === 'lectures' ? ' active' : '');
+          vidItem.innerHTML = `<span class="tree-arrow"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">🎬 Videos (${node.lectures.length})</span>`;
+          vidItem.onclick = (e) => {
+            e.stopPropagation();
+            activeFilter = 'lectures';
+            selectFolder(node, path);
+            if (window.innerWidth <= 768) toggleSidebar();
+          };
+          childrenEl.appendChild(vidItem);
+        }
         node.folders.forEach(sub => {
           childrenEl.appendChild(buildTreeNode(sub, [...path, sub]));
         });
