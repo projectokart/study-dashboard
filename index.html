@@ -438,7 +438,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 2.0</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 2.1</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -667,8 +667,8 @@
       // Bar 3: DPP, Notes, Video tabs
       html += renderFilterBar();
 
-      // Subfolders (Subjects / Chapters)
-      if ((activeFilter === 'all' || activeFilter === 'folders') && folder.folders.length > 0) {
+      // Show Chapter cards only at Subject level (path.length < 3), not DPP/Notes subfolders inside a Chapter
+      if (path.length < 3 && (activeFilter === 'all' || activeFilter === 'folders') && folder.folders.length > 0) {
         const secTitle = path.length <= 1 ? '📚 Subjects' : '📖 Chapters';
         html += `<div class="section-title">${secTitle} (${folder.folders.length})</div><div class="grid">`;
         folder.folders.forEach((sub, i) => {
@@ -707,11 +707,11 @@
         html += '</div>';
       }
 
-      // Separate DPP and Notes (recursive when DPP or Notes filter is active)
+      // Separate DPP and Notes (recursive when DPP/Notes filter is active OR inside a Chapter)
       let dppsToShow = [];
       let notesToShow = [];
       const isCurrentDpp = folder.name.toLowerCase().includes('dpp');
-      if (activeFilter === 'dpp' || activeFilter === 'notes') {
+      if (activeFilter === 'dpp' || activeFilter === 'notes' || path.length >= 3) {
         (function collectPdfs(n, inDpp) {
           const dppFlag = inDpp || n.name.toLowerCase().includes('dpp');
           n.pdfs.forEach(p => {
