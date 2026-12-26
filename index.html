@@ -438,7 +438,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 1.9</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 2.0</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -652,11 +652,16 @@
         <span class="crumb" onclick='navigateToIndex(${path.length >= 2 ? 1 : 0})'>📚 ${escapeHtml(subjectNode.name)}</span>
       </div>`;
 
-      // Bar 2: Selected Chapter Name
-      html += `<div class="breadcrumbs" style="margin-bottom:12px;">
-        ${chapterNode
-          ? `<span class="crumb" onclick='navigateToIndex(2)'>📖 ${escapeHtml(chapterNode.name)}</span>`
-          : `<span style="color:var(--text-muted);">📖 Select a Chapter below</span>`}
+      // Bar 2: Chapter Dropdown (Default: All Chapters)
+      const chapters = (subjectNode && subjectNode.folders) ? subjectNode.folders : [];
+      const chapOptions = chapters.map((c, i) =>
+        `<option value="${i}" ${chapterNode && chapterNode.id === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
+      ).join('');
+      html += `<div class="breadcrumbs" style="margin-bottom:12px;padding:6px 12px;">
+        <select class="filter-select" style="max-width:100%;width:100%;border:none;background:transparent;font-size:0.9rem;font-weight:600;cursor:pointer;" onchange="selectChapterFromDropdown(this.value)">
+          <option value="">📖 All Chapters (${chapters.length})</option>
+          ${chapOptions}
+        </select>
       </div>`;
 
       // Bar 3: DPP, Notes, Video tabs
@@ -789,6 +794,16 @@
         notes += s.notes;
       });
       return { videos, dpp, notes };
+    }
+
+    function selectChapterFromDropdown(idx) {
+      const subjectNode = currentPath[1] || currentFolder;
+      if (idx === '') {
+        selectFolder(subjectNode, [rootData, subjectNode]);
+      } else {
+        const chap = subjectNode.folders[parseInt(idx, 10)];
+        if (chap) selectFolder(chap, [rootData, subjectNode, chap]);
+      }
     }
 
     function openSubfolder(index) {
