@@ -438,7 +438,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 2.8</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 2.9</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -700,7 +700,8 @@
         })(folder);
       }
       if ((activeFilter === 'all' || activeFilter === 'lectures') && lecturesToShow.length > 0) {
-        html += `<div class="section-title">🎥 Lectures (${lecturesToShow.length})</div><div class="file-list">`;
+        if (activeFilter === 'all') html += `<div class="section-title">🎥 Lectures (${lecturesToShow.length})</div>`;
+        html += `<div class="file-list">`;
         lecturesToShow.forEach((file, idx) => {
           html += buildFileCard(file, '🎬', 'badge-lec', 'Watch', idx + 1);
         });
@@ -728,7 +729,8 @@
       }
 
       if ((activeFilter === 'all' || activeFilter === 'dpp') && dppsToShow.length > 0) {
-        html += `<div class="section-title">📝 DPP (${dppsToShow.length})</div><div class="file-list">`;
+        if (activeFilter === 'all') html += `<div class="section-title">📝 DPP (${dppsToShow.length})</div>`;
+        html += `<div class="file-list">`;
         dppsToShow.forEach((file, idx) => {
           html += buildFileCard(file, '📝', 'badge-pdf', 'Open DPP', idx + 1);
         });
@@ -736,7 +738,8 @@
       }
 
       if ((activeFilter === 'all' || activeFilter === 'notes') && notesToShow.length > 0) {
-        html += `<div class="section-title">📄 Notes (${notesToShow.length})</div><div class="file-list">`;
+        if (activeFilter === 'all') html += `<div class="section-title">📄 Notes (${notesToShow.length})</div>`;
+        html += `<div class="file-list">`;
         notesToShow.forEach((file, idx) => {
           html += buildFileCard(file, '📕', 'badge-pdf', 'Read Notes', idx + 1);
         });
