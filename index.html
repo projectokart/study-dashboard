@@ -438,7 +438,7 @@
     <div class="sidebar-header">
       <div>
         <h1>📚 Study Hub</h1>
-        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 1.6</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:500;">Version 1.7</span>
       </div>
       <button class="btn menu-toggle" onclick="toggleSidebar()">✕</button>
     </div>
@@ -627,7 +627,7 @@
     }
 
     function renderFilterBar() {
-      const folderLabel = currentPath.length <= 1 ? '📚 Subjects' : (currentPath.length === 2 ? '📖 Chapters' : '📁 Subfolders');
+      const folderLabel = currentPath.length <= 1 ? '📚 Subjects' : '📖 Chapters';
       const filters = [
         { id: 'all', label: 'All' },
         { id: 'folders', label: folderLabel },
@@ -652,7 +652,7 @@
 
       // Subfolders (Subjects / Chapters)
       if ((activeFilter === 'all' || activeFilter === 'folders') && folder.folders.length > 0) {
-        const secTitle = path.length <= 1 ? '📚 Subjects' : (path.length === 2 ? '📖 Chapters' : '📁 Subfolders');
+        const secTitle = path.length <= 1 ? '📚 Subjects' : '📖 Chapters';
         html += `<div class="section-title">${secTitle} (${folder.folders.length})</div><div class="grid">`;
         folder.folders.forEach((sub, i) => {
           const stats = getFolderStats(sub);
